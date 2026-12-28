@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          persist-credentials: false
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gnome-shell libglib2.0-bin make
+      - name: Validate committed schema and package extension
+        shell: bash
+        run: |
+          schema_dir=$(mktemp -d)
+          trap 'rm -rf "$schema_dir"' EXIT
+          glib-compile-schemas --strict --targetdir="$schema_dir" schemas
+          # Snow copies this file from git without recompiling it.
+          git show HEAD:schemas/gschemas.compiled | cmp - "$schema_dir/gschemas.compiled" || {
+            echo 'schemas/gschemas.compiled is stale; regenerate it with glib-compile-schemas schemas.' >&2
+            exit 1
+          }
+          make
