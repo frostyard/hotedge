@@ -8,13 +8,13 @@ The upstream repository is `jdoda/hotedge` on GitHub. The fork point (merge-base
 
 ## Commits on this fork that upstream does not have
 
-Exactly one commit on the fork's main changes what the extension ships: `5411c3802803dbaafc6d8014b3a983027dab4704` ("Add compiled gschema file"), authored by Kyle Gospodnetich on 2025-10-29. It adds the binary `schemas/gschemas.compiled` (805 bytes). Upstream's `.gitignore` excludes `schemas/gschemas.compiled` and `build/`; upstream never commits this file. The fork's other commits change only documentation: `README.md` (1 line that links this file) and `FORK.md`.
+Before the fork added GNOME 51, one commit changed how the extension was packaged: `5411c3802803dbaafc6d8014b3a983027dab4704` ("Add compiled gschema file"), authored by Kyle Gospodnetich on 2025-10-29. It adds the binary `schemas/gschemas.compiled` (805 bytes). Upstream's `.gitignore` excludes `schemas/gschemas.compiled` and `build/`; upstream never commits this file. The other fork commits up to the pin change only documentation: `README.md` (1 line that links this file) and `FORK.md`.
 
 **Inferred reason, not recorded rationale:** Reading `shared/snow/scripts/build/hotedge.chroot` in snosi against upstream's Makefile suggests why the commit exists. The snosi script downloads the pinned source archive, runs `tar -xzf`, and copies the tree straight into the image with `cp -a`; it never runs `glib-compile-schemas`. Upstream's Makefile `install` target depends on `schemas/gschemas.compiled`, built via `glib-compile-schemas schemas/`, before `gnome-extensions install` runs. Because snosi skips that step, the extension's settings schema would not be usable at runtime unless the compiled schema file already ships in the tree. The gschema commit supplies that build artifact directly in git for the raw-copy install. No commit message, PR description, or issue explicitly states this rationale.
 
-## Is the pinned commit the fork's current main?
+## Pinned commit
 
-snosi's `shared/download/image-checksums.json` pins `d65489cc5352d72701a40d7e2dabacc25701ce68`, the merge that links this document from `README.md` and the tip of the fork's main, so the extension code, metadata and schemas that Snow ships match the fork's main. snosi's build copies the whole tree, so a new pin also copies the new documentation files into the image.
+snosi's `shared/download/image-checksums.json` pins `861614636da151c3177b3c9c89bc9ddb217094c4`, a documentation-only update after `d65489c`. The pin predates the fork's GNOME 51 change. snosi's build copies the whole tree, so a new pin also copies the new documentation files into the image.
 
 ## How far upstream has moved
 
@@ -32,7 +32,7 @@ The fork point is dated 2025-10-23; upstream's `upstream/main` tip is `fdf64c7` 
 - `1a92b82` fix readme for #44
 - `fdf64c7` Add Gnome 51 support.
 
-In particular, the fork lacks Shell 50 and Shell 51 support and the mouse-button-suppression feature work. The fork's `metadata.json` declares `"shell-version": ["45", "46", "47", "48", "49"]`; upstream's current `metadata.json` declares `"shell-version": ["45", "46", "47", "48", "49", "50", "51"]`. Upstream added Shell 50 support in `d500d9c` and Shell 51 support in `fdf64c7`, which the fork/Snow does not yet have.
+The fork has not taken the upstream mouse-button-suppression feature work. The pinned `metadata.json` declares `"shell-version": ["45", "46", "47", "48", "49"]`; upstream's current `metadata.json` declares `"shell-version": ["45", "46", "47", "48", "49", "50", "51"]`. Upstream added Shell 50 support in `d500d9c` and Shell 51 support in `fdf64c7`. The fork hasn't taken those commits. The fork now declares 51 independently and makes disable safe to call twice; it still does not declare 50.
 
 ## Why the fork exists at all
 
@@ -40,7 +40,7 @@ In particular, the fork lacks Shell 50 and Shell 51 support and the mouse-button
 
 ## Recommendation
 
-Rebase the fork on current upstream, bringing in Shell 50 and Shell 51 support and the mouse-button-suppression changes, while keeping only the one gschema-compilation commit on top. Alternatively, change snosi's build step to run `glib-compile-schemas` itself; in that case the fork could be dropped entirely and Snow could point straight at `jdoda/hotedge`. Changing snosi's build step or its pin is out of scope for this document and must go through Murbella via Odrade.
+Rebase the fork on current upstream to pick up upstream’s Shell 50 support and mouse-button-suppression changes, while keeping only the one gschema-compilation commit on top. Alternatively, change snosi's build step to run `glib-compile-schemas` itself; in that case the fork could be dropped entirely and Snow could point straight at `jdoda/hotedge`. Changing snosi's build step or its pin is out of scope for this document and must go through Murbella via Odrade.
 
 ## Repository baseline
 
