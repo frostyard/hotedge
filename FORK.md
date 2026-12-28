@@ -8,13 +8,13 @@ The upstream repository is `jdoda/hotedge` on GitHub. The fork point (merge-base
 
 ## Commits on this fork that upstream does not have
 
-Before the fork added GNOME 51, one commit changed how the extension was packaged: `5411c3802803dbaafc6d8014b3a983027dab4704` ("Add compiled gschema file"), authored by Kyle Gospodnetich on 2025-10-29. It adds the binary `schemas/gschemas.compiled` (805 bytes). Upstream's `.gitignore` excludes `schemas/gschemas.compiled` and `build/`; upstream never commits this file. The other fork commits up to the pin change only documentation: `README.md` (1 line that links this file) and `FORK.md`. After the pin, the fork declared GNOME 51 support and added a teardown guard in `extension.js`.
+Before the fork added GNOME 51, one commit changed how the extension was packaged: `5411c3802803dbaafc6d8014b3a983027dab4704` ("Add compiled gschema file"), authored by Kyle Gospodnetich on 2025-10-29. It adds the binary `schemas/gschemas.compiled` (805 bytes). Upstream's `.gitignore` excludes `schemas/gschemas.compiled` and `build/`; upstream never commits this file. The other fork commits up to the pin change only documentation: `README.md` (1 line that links this file) and `FORK.md`. After the pin, the fork declared GNOME 51 support, added a teardown guard in `extension.js`, and added `.github/workflows/ci.yml` to package the extension and verify the committed compiled schema.
 
 **Inferred reason, not recorded rationale:** Reading `shared/snow/scripts/build/hotedge.chroot` in snosi against upstream's Makefile suggests why the commit exists. The snosi script downloads the pinned source archive, runs `tar -xzf`, and copies the tree straight into the image with `cp -a`; it never runs `glib-compile-schemas`. Upstream's Makefile `install` target depends on `schemas/gschemas.compiled`, built via `glib-compile-schemas schemas/`, before `gnome-extensions install` runs. Because snosi skips that step, the extension's settings schema would not be usable at runtime unless the compiled schema file already ships in the tree. The gschema commit supplies that build artifact directly in git for the raw-copy install. No commit message, PR description, or issue explicitly states this rationale.
 
 ## Pinned commit
 
-snosi's `shared/download/image-checksums.json` pins `861614636da151c3177b3c9c89bc9ddb217094c4`, a documentation-only update after `d65489c`. The pin predates the fork's GNOME 51 change. snosi's build copies the whole tree, so a new pin also copies the new documentation files into the image.
+snosi's `shared/download/image-checksums.json` pins `861614636da151c3177b3c9c89bc9ddb217094c4`, a documentation-only update after `d65489c`. The pin predates the fork's GNOME 51 change. snosi's build copies the whole tree into the image's extension directory. When updating the pin, leave `.github/` out of that copy: it contains repository CI, not runtime extension files.
 
 ## How far upstream has moved
 
@@ -34,7 +34,9 @@ The fork point is dated 2025-10-23; upstream's `upstream/main` tip is `fdf64c7` 
 
 The fork has not taken the upstream mouse-button-suppression feature work. The pinned `metadata.json` declares `"shell-version": ["45", "46", "47", "48", "49"]`; upstream's current `metadata.json` declares `"shell-version": ["45", "46", "47", "48", "49", "50", "51"]`. Upstream added Shell 50 support in `d500d9c` and Shell 51 support in `fdf64c7`. The fork hasn't taken those commits. The fork now declares 51 independently; it still does not declare 50.
 
-**Teardown rule:** Keep the guard in `extension.js`. `disable()` must be safe when called twice or after a failed `enable()`. Disconnect only handlers that were registered, clear their IDs after disconnecting, and refresh hot corners only if the layout handler was registered.
+## Teardown rule
+
+Keep the guard in `extension.js`. `disable()` must be safe when called twice or after a failed `enable()`. Disconnect only handlers that were registered, clear their IDs after disconnecting, and refresh hot corners only if the layout handler was registered.
 
 ## Why the fork exists at all
 
@@ -46,6 +48,4 @@ Rebase the fork on current upstream to pick up Shell 50 and 51 support and the m
 
 ## Repository baseline
 
-The frostyard repository baseline ([ADR-0071](https://github.com/frostyard/core/blob/main/docs/adr/0071-hold-every-code-repository-to-one-baseline.md), [spec](https://github.com/frostyard/core/blob/main/docs/specs/repository-baseline.md)) exempts this fork from all of its rows, because the fork follows its upstream. The README standard ([ADR-0072](https://github.com/frostyard/core/blob/main/docs/adr/0072-write-every-readme-to-one-standard.md)) asks a fork only for 1 line at the top of `README.md` that links this file. Do not add baseline files here (`AGENTS.md`, `docs/`, `.github/`, `mise.toml`): they diverge from upstream, and snosi's build copies the whole tree into the image's extension directory.
-
-This document makes no change to `extension.js`, `prefs.js`, `metadata.json`, schemas, the Makefile, or `frostyard/snosi`.
+The frostyard repository baseline ([ADR-0071](https://github.com/frostyard/core/blob/main/docs/adr/0071-hold-every-code-repository-to-one-baseline.md), [spec](https://github.com/frostyard/core/blob/main/docs/specs/repository-baseline.md)) exempts this fork from all of its rows, because the fork follows its upstream. The README standard ([ADR-0072](https://github.com/frostyard/core/blob/main/docs/adr/0072-write-every-readme-to-one-standard.md)) asks a fork only for 1 line at the top of `README.md` that links this file. Do not add baseline files here (`AGENTS.md`, `docs/`, `.github/`, `mise.toml`): they diverge from upstream, and snosi's build copies the whole tree into the image's extension directory. The sole exception is `.github/workflows/ci.yml`: it provides the packaging and compiled-schema check required by the delivery gate. Do not add any other `.github/` files.
