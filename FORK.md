@@ -1,6 +1,6 @@
 # frostyard/hotedge fork
 
-This fork of `jdoda/hotedge` is built by Snow from a pinned `frostyard/hotedge` commit via `frostyard/snosi`.
+Snow ships this fork of `jdoda/hotedge` from a `frostyard/hotedge` commit pinned in `frostyard/snosi`.
 
 ## Upstream and fork point
 
@@ -8,13 +8,13 @@ The upstream repository is `jdoda/hotedge` on GitHub. The fork point (merge-base
 
 ## Commits on this fork that upstream does not have
 
-Before the fork added GNOME 51, one commit changed how the extension was packaged: `5411c3802803dbaafc6d8014b3a983027dab4704` ("Add compiled gschema file"), authored by Kyle Gospodnetich on 2025-10-29. It adds the binary `schemas/gschemas.compiled` (805 bytes). Upstream's `.gitignore` excludes `schemas/gschemas.compiled` and `build/`; upstream never commits this file. The other fork commits up to the pin change only documentation: `README.md` (1 line that links this file) and `FORK.md`. After the pin, the fork declared GNOME 51 support, added a teardown guard in `extension.js`, and added `.github/workflows/ci.yml` to package the extension and verify the committed compiled schema.
+Before the fork added GNOME 51, one commit changed how the extension was packaged: `5411c3802803dbaafc6d8014b3a983027dab4704` ("Add compiled gschema file"), authored by Kyle Gospodnetich on 2025-10-29. It adds the binary `schemas/gschemas.compiled` (805 bytes). Upstream's `.gitignore` excludes `schemas/gschemas.compiled` and `build/`; upstream never commits this file. The fork also declared GNOME 51 support, added a teardown guard in `extension.js`, and added `.github/workflows/ci.yml` to package the extension and verify the committed compiled schema.
 
-**Inferred reason, not recorded rationale:** Reading `shared/snow/scripts/build/hotedge.chroot` in snosi against upstream's Makefile suggests why the commit exists. The snosi script downloads the pinned source archive, runs `tar -xzf`, and copies the tree straight into the image with `cp -a`; it never runs `glib-compile-schemas`. Upstream's Makefile `install` target depends on `schemas/gschemas.compiled`, built via `glib-compile-schemas schemas/`, before `gnome-extensions install` runs. Because snosi skips that step, the extension's settings schema would not be usable at runtime unless the compiled schema file already ships in the tree. The gschema commit supplies that build artifact directly in git for the raw-copy install. No commit message, PR description, or issue explicitly states this rationale.
+**Inferred reason, not recorded rationale:** Reading `shared/snow/scripts/build/hotedge.chroot` in snosi against upstream's Makefile suggests why the commit exists. The snosi script downloads the pinned source archive, extracts it without `.github/`, and copies the extracted tree into the image with `cp -a`; it never runs `glib-compile-schemas`. Upstream's Makefile `install` target depends on `schemas/gschemas.compiled`, built via `glib-compile-schemas schemas/`, before `gnome-extensions install` runs. Because snosi skips that step, the extension's settings schema would not be usable at runtime unless the compiled schema file already ships in the tree. The gschema commit supplies that build artifact directly in git for the raw-copy install. No commit message, PR description, or issue explicitly states this rationale.
 
 ## Pinned commit
 
-snosi's `shared/download/image-checksums.json` pins `861614636da151c3177b3c9c89bc9ddb217094c4`, a documentation-only update after `d65489c`. The pin predates the fork's GNOME 51 change. snosi's build copies the whole tree into the image's extension directory. When updating the pin, leave `.github/` out of that copy: it contains repository CI, not runtime extension files.
+The `hotedge.version` field in snosi's [`shared/download/image-checksums.json`](https://github.com/frostyard/snosi/blob/main/shared/download/image-checksums.json) records the commit used by Snow builds.
 
 ## How far upstream has moved
 
@@ -32,7 +32,7 @@ The fork point is dated 2025-10-23; upstream's `upstream/main` tip is `fdf64c7` 
 - `1a92b82` fix readme for #44
 - `fdf64c7` Add Gnome 51 support.
 
-The fork has not taken the upstream mouse-button-suppression feature work. The pinned `metadata.json` declares `"shell-version": ["45", "46", "47", "48", "49"]`; upstream's current `metadata.json` declares `"shell-version": ["45", "46", "47", "48", "49", "50", "51"]`. Upstream added Shell 50 support in `d500d9c` and Shell 51 support in `fdf64c7`. The fork hasn't taken those commits. The fork now declares 51 independently; it still does not declare 50.
+The fork has not taken the upstream mouse-button-suppression feature work. Upstream added Shell 50 support in `d500d9c` and Shell 51 support in `fdf64c7`. The fork hasn't taken those commits: it declares Shell 51 independently and still does not declare Shell 50.
 
 ## Teardown rule
 
@@ -48,4 +48,4 @@ Rebase the fork on current upstream to pick up Shell 50 and 51 support and the m
 
 ## Repository baseline
 
-The frostyard repository baseline ([ADR-0071](https://github.com/frostyard/core/blob/main/docs/adr/0071-hold-every-code-repository-to-one-baseline.md), [spec](https://github.com/frostyard/core/blob/main/docs/specs/repository-baseline.md)) exempts this fork from all of its rows, because the fork follows its upstream. The README standard ([ADR-0072](https://github.com/frostyard/core/blob/main/docs/adr/0072-write-every-readme-to-one-standard.md)) asks a fork only for 1 line at the top of `README.md` that links this file. Do not add baseline files here (`AGENTS.md`, `docs/`, `.github/`, `mise.toml`): they diverge from upstream, and snosi's build copies the whole tree into the image's extension directory. The sole exception is `.github/workflows/ci.yml`: it provides the packaging and compiled-schema check required by the delivery gate. Do not add any other `.github/` files.
+The frostyard repository baseline ([ADR-0071](https://github.com/frostyard/core/blob/main/docs/adr/0071-hold-every-code-repository-to-one-baseline.md), [spec](https://github.com/frostyard/core/blob/main/docs/specs/repository-baseline.md)) exempts this fork from all of its rows, because the fork follows its upstream. The README standard ([ADR-0072](https://github.com/frostyard/core/blob/main/docs/adr/0072-write-every-readme-to-one-standard.md)) asks a fork only for 1 line at the top of `README.md` that links this file. Do not add baseline files here (`AGENTS.md`, `docs/`, `.github/`, `mise.toml`): they diverge from upstream. The sole exception is `.github/workflows/ci.yml`: it provides the packaging and compiled-schema check required by the delivery gate. Do not add any other `.github/` files.
